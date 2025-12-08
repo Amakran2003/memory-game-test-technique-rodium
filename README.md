@@ -12,6 +12,12 @@
 >
 > **Test technique proposé par [Paul Hatte](https://github.com/paulhatte)**
 
+## 🚀 Démo en ligne
+
+- **Frontend** : https://amakran2003.github.io/memory-game-test-technique-rodium
+- **Backend API** : https://memory-game-test-technique-rodium.onrender.com
+- **Docs Swagger** : https://memory-game-test-technique-rodium.onrender.com/api-docs
+
 ## Table des matières
 
 - [Démarrage rapide](#démarrage-rapide)
