@@ -160,7 +160,6 @@ function Board({ onShowScores, username }) {
             time,
         };
 
-        // URL du backend : localhost uniquement
         const API_URL = 'https://memory-game-test-technique-rodium.onrender.com/api/scores'; 
 
         // Essayer d'envoyer à l'API backend
