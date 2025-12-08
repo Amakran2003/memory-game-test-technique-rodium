@@ -11,7 +11,7 @@ function Card({ card, onClick }) {
             <div className={`card ${card.isFlipped ? 'flipped' : ''}`} onClick={handleClick}>
                 <div className="card-inner">
                     {/* L'image de dos (cache le front jusqu'au flip) */}
-                    <img src="./images/back.png" alt="back" className="card-face card-back" />
+                    <img src="./images/back.webp" alt="back" className="card-face card-back" />
 
                     {/* L'image du front (emoji) visible après le flip */}
                     <img src={card.image} alt={card.name} className="card-face card-front" />
