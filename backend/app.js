@@ -8,18 +8,13 @@ const scoresRoute = require('./routes/scores.route');
 
 const app = express();
 
-// CORS pour le frontend (et swagger en localhost)
-const allowedOrigins = [
-	process.env.FRONTEND_URL,
-	'http://localhost:3000',
-	'http://127.0.0.1:3000',
-	'https://amakran2003.github.io/memory-game-test-technique-rodium'
-];
-
+// CORS : accepter tous les appareils et origines
 app.use(
 	cors({
-		origin: allowedOrigins,
-		credentials: true,
+		origin: '*',
+		credentials: false,
+		methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+		allowedHeaders: ['Content-Type', 'Authorization'],
 	})
 );
 

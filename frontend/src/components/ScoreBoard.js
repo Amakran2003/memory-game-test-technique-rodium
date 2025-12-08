@@ -9,9 +9,8 @@ function ScoreBoard({ onBack }) {
         // Si l'API échoue, on affiche les scores du localStorage (fallback hors ligne)
         
         // URL du backend : Render en prod, localhost en dev
-        const API_URL = process.env.NODE_ENV === 'production'
-            ? 'https://memory-game-test-technique-rodium.onrender.com/api/scores'
-            : 'http://localhost:3001/api/scores';
+        const API_URL = 'https://memory-game-test-technique-rodium.onrender.com/api/scores'
+            
         
         fetch(API_URL)
             .then((response) => {
