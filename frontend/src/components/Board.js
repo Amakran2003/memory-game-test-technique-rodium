@@ -160,7 +160,11 @@ function Board({ onShowScores, username }) {
             time,
         };
 
-        const API_URL = 'https://memory-game-test-technique-rodium.onrender.com/api/scores'; 
+        // Détecter l'environnement selon l'hôte
+        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const API_URL = isLocalhost
+            ? 'http://localhost:3001/api/scores'
+            : 'https://memory-game-test-technique-rodium.onrender.com/api/scores'; 
 
         // Essayer d'envoyer à l'API backend
         fetch(API_URL, {
