@@ -7,10 +7,13 @@ function Card({ card, onClick }) {
 
     return (
         <div className={`card-wrapper ${card.isMatched ? 'matched' : ''}`}>
+            {/* CSS 3D flip animation : la carte bascule sur 3D quand isFlipped est true */}
             <div className={`card ${card.isFlipped ? 'flipped' : ''}`} onClick={handleClick}>
                 <div className="card-inner">
+                    {/* L'image de dos (cache le front jusqu'au flip) */}
                     <img src="./images/back.png" alt="back" className="card-face card-back" />
 
+                    {/* L'image du front (emoji) visible après le flip */}
                     <img src={card.image} alt={card.name} className="card-face card-front" />
                 </div>
             </div>

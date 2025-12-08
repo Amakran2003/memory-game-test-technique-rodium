@@ -2,17 +2,31 @@ import React, { useEffect, useState } from 'react';
 
 function ScoreBoard({ onBack }) {
     const [scores, setScores] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const saved = JSON.parse(localStorage.getItem('scores')) || [];
-
-        // Trier : meilleur score = moins de coups, puis temps le plus court
-        saved.sort((a, b) => {
-            if (a.moves !== b.moves) return a.moves - b.moves;
-            return a.time - b.time;
-        });
-
-        setScores(saved);
+        // Récupère les scores du backend (MongoDB) au montage du composant
+        // Si l'API échoue, on affiche les scores du localStorage (fallback hors ligne)
+        fetch('http://localhost:3001/api/scores')
+            .then((response) => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error('Impossible de récupérer les scores');
+                }
+            })
+            .then((data) => {
+                // Le backend retourne {success: true, data: [...], count: N}
+                setScores(data.data || []);
+            })
+            .catch((error) => {
+                // Fallback sur localStorage en cas d'erreur réseau ou serveur
+                const saved = JSON.parse(localStorage.getItem('scores')) || [];
+                setScores(saved);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
 
     function formatDate(d) {
@@ -33,7 +47,9 @@ function ScoreBoard({ onBack }) {
         <div className="scoreboard-container">
             <h2>Meilleurs Scores</h2>
 
-            {scores.length === 0 && <p>Aucun score enregistré.</p>}
+            {loading && <p>Chargement des scores...</p>}
+
+            {!loading && scores.length === 0 && <p>Aucun score enregistré.</p>}
 
             <div className="score-list">
                 {scores.map((score, index) => (
@@ -41,7 +57,10 @@ function ScoreBoard({ onBack }) {
                         <div className="rank">#{index + 1}</div>
                         <div className="score-content">
                             <p>
-                                <strong>Coups :</strong> {score.moves}
+                                <strong>Pseudo :</strong> {score.pseudo}
+                            </p>
+                            <p>
+                                <strong>Coups :</strong> {score.coups}
                             </p>
                             <p>
                                 <strong>Temps :</strong> {formatTime(score.time)}

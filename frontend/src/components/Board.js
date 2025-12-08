@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import cardsData from './data.js';
+import cardsData from './Data.js';
 import Card from './Card';
 import GameOver from './GameOver.js';
 
-function Board({ onShowScores }) {
-    // État global du jeu
+function Board({ onShowScores, username }) {
+    // instanceId permet à React de correctement identifier et re-rendre les cartes lors du shuffle
     const [cards, setCards] = useState([]);
     const [firstCard, setFirstCard] = useState(null);
     const [secondCard, setSecondCard] = useState(null);
+    // isChecking empêche les clics pendant la comparaison (délai de 600ms)
     const [isChecking, setIsChecking] = useState(false);
     const [moves, setMoves] = useState(0);
     const [matchedPairs, setMatchedPairs] = useState(0);
@@ -16,29 +17,34 @@ function Board({ onShowScores }) {
     const [isTimerRunning, setIsTimerRunning] = useState(false);
     const [isPaused, setIsPaused] = useState(false);
 
-    // Préparation du plateau : duplication, ajout d'IDs uniques et mélange
+    // On duplique et mélange les cartes une seule fois au montage
+    // Chaque carte a un instanceId unique (basé sur son index) pour que React les suive correctement
     useEffect(() => {
         const duplicated = [...cardsData, ...cardsData];
 
         const prepared = duplicated.map((card, index) => ({
             ...card,
-            instanceId: index, // identifiant unique pour React
-            isFlipped: false, // face cachée au départ
-            isMatched: false, // pas encore trouvée
+            instanceId: index,
+            isFlipped: false,
+            isMatched: false,
         }));
 
-        prepared.sort(() => Math.random() - 0.5); // mélange simple
+        // Math.random() - 0.5 n'est pas un bon shuffle (Fisher-Yates serait meilleur)
+        // mais suffit pour un jeu casual
+        prepared.sort(() => Math.random() - 0.5);
         setCards(prepared);
     }, []);
 
-    // Clic sur une carte : gérer la sélection
     function handleCardClick(clickedCard) {
+        // Ignorer les clics si le jeu est en pause, en cours de vérification, ou si la partie est finie
         if (isPaused) return;
+        // Le timer démarre au premier clic (lazy start)
         if (!isTimerRunning) {
             setIsTimerRunning(true);
         }
         if (isGameOver) return;
         if (isChecking) return;
+        // Une carte déjà retournée ne peut pas être cliquée à nouveau
         if (clickedCard.isFlipped) return;
 
         // Retourner la carte cliquée dans une copie du tableau
@@ -73,6 +79,7 @@ function Board({ onShowScores }) {
     }, [isTimerRunning, isGameOver, isPaused]);
 
     // Comparaison automatique dès que 2 cartes sont sélectionnées
+    // Le délai de 600ms donne au joueur le temps de voir les deux cartes
     useEffect(() => {
         if (firstCard && secondCard) {
             setIsChecking(true);
@@ -107,9 +114,8 @@ function Board({ onShowScores }) {
                 if (allMatched) {
                     setIsGameOver(true);
                     saveScore({
-                        moves,
+                        coups: moves,
                         time,
-                        date: new Date(),
                     });
                 }
             }, 600);
@@ -119,7 +125,7 @@ function Board({ onShowScores }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [firstCard, secondCard, cards]);
 
-    // Redémarrer une nouvelle partie
+    // Redémarrer une nouvelle partie (mêmes étapes que l'initialisation)
     function restartGame() {
         const duplicated = [...cardsData, ...cardsData];
 
@@ -144,20 +150,54 @@ function Board({ onShowScores }) {
         setIsTimerRunning(false);
     }
 
-    function saveScore({ moves, time }) {
+    function saveScore({ coups, time }) {
+        // Le score est d'abord envoyé au backend (MongoDB via l'API)
+        // Si l'API échoue, on stocke en localStorage comme fallback
+        // Cela permet de jouer hors ligne ou si le serveur est down
+        const scoreData = {
+            pseudo: username || 'Anonyme',
+            coups,
+            time,
+        };
+
+        // Essayer d'envoyer à l'API backend
+        fetch('http://localhost:3001/api/scores', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(scoreData),
+        })
+            .then((response) => {
+                if (response.ok) {
+                    // Score sauvegardé avec succès
+                } else {
+                    // Fallback sur localStorage
+                    saveScoreToLocalStorage(scoreData);
+                }
+            })
+            .catch((error) => {
+                // Fallback sur localStorage
+                saveScoreToLocalStorage(scoreData);
+            });
+    }
+
+    function saveScoreToLocalStorage({ pseudo, coups, time }) {
         const stored = JSON.parse(localStorage.getItem('scores')) || [];
 
         const newScore = {
-            moves,
+            pseudo,
+            coups,
             time,
             date: new Date().toISOString(),
         };
 
         const allScores = [...stored, newScore];
 
-        // Tri PRO
+        // Tri par : coups (asc) > temps (asc) > date (asc)
+        // Les meilleurs scores (moins de coups, moins de temps) apparaissent en premier
         allScores.sort((a, b) => {
-            if (a.moves !== b.moves) return a.moves - b.moves; // moins de coups
+            if (a.coups !== b.coups) return a.coups - b.coups; // moins de coups
             if (a.time !== b.time) return a.time - b.time; // moins de temps
             return new Date(a.date) - new Date(b.date); // date ancienne → haute
         });
