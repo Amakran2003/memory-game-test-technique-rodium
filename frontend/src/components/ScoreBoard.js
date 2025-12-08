@@ -10,7 +10,7 @@ function ScoreBoard({ onBack }) {
         
         
         // URL du backend : localhost uniquement
-        const API_URL = 'http://localhost:3001/api/scores';
+        const API_URL = 'https://memory-game-test-technique-rodium.onrender.com/api/scores';
         
         fetch(API_URL)
             .then((response) => {
