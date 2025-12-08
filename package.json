@@ -1,0 +1,21 @@
+{
+    "name": "test-technique-rodium",
+    "version": "1.0.0",
+    "description": "Memory Game",
+    "private": true,
+    "workspaces": [
+        "frontend",
+        "backend"
+    ],
+    "scripts": {
+        "format": "prettier --write \"frontend/src/**/*.{js,jsx,css}\" \"backend/**/*.{js,mjs}\"",
+        "format:check": "prettier --check \"frontend/src/**/*.{js,jsx,css}\" \"backend/**/*.{js,mjs}\"",
+        "dev:frontend": "cd frontend && npm run dev",
+        "dev:backend": "cd backend && npm run dev",
+        "build:frontend": "cd frontend && npm run build",
+        "build:backend": "cd backend && npm run build"
+    },
+    "devDependencies": {
+        "prettier": "^3.7.4"
+    }
+}
