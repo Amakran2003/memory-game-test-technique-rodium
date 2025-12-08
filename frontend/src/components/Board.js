@@ -160,8 +160,13 @@ function Board({ onShowScores, username }) {
             time,
         };
 
+        // URL du backend : Render en prod, localhost en dev
+        const API_URL = process.env.NODE_ENV === 'production'
+            ? 'https://memory-game-test-technique-rodium.onrender.com/api/scores'
+            : 'http://localhost:3001/api/scores';
+
         // Essayer d'envoyer à l'API backend
-        fetch('http://localhost:3001/api/scores', {
+        fetch(API_URL, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
