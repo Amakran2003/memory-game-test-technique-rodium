@@ -8,6 +8,7 @@ function ScoreBoard({ onBack }) {
         // Récupère les scores du backend (MongoDB) au montage du composant
         // Si l'API échoue, on affiche les scores du localStorage (fallback hors ligne)
         
+        
         // URL du backend : localhost uniquement
         const API_URL = 'http://localhost:3001/api/scores';
         

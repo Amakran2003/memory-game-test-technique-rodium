@@ -153,6 +153,12 @@ function Board({ onShowScores, username }) {
     function saveScore({ coups, time }) {
         // Le score est d'abord envoyé au backend (MongoDB via l'API)
         // Si l'API échoue, on stocke en localStorage comme fallback
+        // Cela permet de jouer hors ligne ou si le serveur est down
+        const scoreData = {
+            pseudo: username || 'Anonyme',
+            coups,
+            time,
+        };
 
         // URL du backend : localhost uniquement
         const API_URL = 'http://localhost:3001/api/scores'; 
