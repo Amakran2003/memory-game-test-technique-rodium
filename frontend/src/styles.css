@@ -1,7 +1,14 @@
 /* ------------ */
 /* BASE GLOBAL  */
 /* ------------ */
+html, body, #root {
+    height: 100%;
+    overflow-x: hidden;
+}
+
 body {
+    margin: 0;
+    padding: 20px 0;
     margin-right: 20px;
     font-family: Arial, sans-serif;
     background: #f0f0f0;
