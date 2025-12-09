@@ -1,8 +1,10 @@
 /* ------------ */
 /* BASE GLOBAL  */
 /* ------------ */
+
 body {
-    margin-right: 20px;
+    margin: 0;
+    padding: 10px;
     font-family: Arial, sans-serif;
     background: #f0f0f0;
     color: #333;
@@ -30,7 +32,7 @@ body {
 
 .board {
     width: 100%;
-    max-width: 700px;
+    max-width: 600px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 10px;
