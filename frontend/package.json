@@ -42,6 +42,6 @@
     ]
   },
   "devDependencies": {
-    "cypress": "^15.7.1"
+    "cypress": "^15.18.1"
   }
 }
